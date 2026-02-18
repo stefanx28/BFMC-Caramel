@@ -1,0 +1,249 @@
+---
+config:
+  layout: elk
+---
+classDiagram   
+    messageHandlerSender o-- Message
+    messageHandlerSubscriber o-- Message
+    
+    ThreadWithStop <|.. threadGateway
+    ThreadWithStop <|.. threadCamera
+    ThreadWithStop <|.. threadRead
+    ThreadWithStop <|.. threadWrite
+
+    WorkerProcess <|.. processCamera
+    WorkerProcess <|.. processGateway
+    WorkerProcess <|.. processSerialHandler
+    
+    processGateway ..> threadGateway
+    processCamera ..> threadCamera
+    TransitionTable ..> SystemMode
+    StateMachine ..> TransitionTable
+
+    threadWrite o-- MessageConverter
+    processSerialHandler o-- FileHandler
+
+    messageHandlerSubscriber --o threadCamera : subscribes to  4
+    messageHandlerSubscriber --o processCamera : subscribes to 1
+    messageHandlerSubscriber --o threadWrite : subscribes to 11
+    messageHandlerSubscriber --o processSerialHandler : subscribes to 2 
+
+    messageHandlerSender --o threadCamera : sends 3 
+    messageHandlerSender --o threadRead : send to 13
+    messageHandlerSender --o threadWrite : send to 3
+    messageHandlerSender --o processSerialHandler : send to 1
+    messageHandlerSender --o StateMachine : send to 1
+
+    class Message {
+        <<enum>>
+        +String Queue
+        +String Owner
+        +Integer msgID
+        +String msgType
+    }
+
+    class messageHandlerSender {
+        +Dictionary ~String, Queue~ queuesList
+        +send(value: Any) None
+    }
+
+    class messageHandlerSubscriber {
+        +Dictionary ~String, Queue~ queuesList
+        +String deliveryMode 
+        +bool subscribe
+        +Pipe _pipe_recv
+        +Pipe _pipe_send
+
+        +receive() None
+        +receive_with_block() None
+        +empty() None
+        +subscribe() None
+        +unsubscribe() None
+        +is_data_in_pipe() bool
+        +set_delivery_mode_fifo() None
+        +set_delivery_mode_last_only() None
+        +del() None
+    }
+
+    class WorkerProcess {
+        <<Abstract>>
+        +Dictionary ~String, Queue~ queuesList
+        +Event ready_event
+        +bool daemon
+        +List ~Thread~ threads
+        +Event _pause_event
+        +Event _resume_event
+        +Event blocker 
+        
+        +init_threads()*
+        +run() None
+        +stop_threads()
+        +state_change_handler()*
+        +process_work()*
+        +pause_threads()*
+        +resume_threads()*
+        +are_threads_paused(): bool
+        +stop() None
+    }
+
+    class ThreadWithStop {
+        <<Abstract>>
+        +Event _blocker
+        +Event _pause_event
+        +Float pause
+
+        +thread_work()*
+        +state_change_handler()*
+        +pause() None
+        +resume() None
+        +is_paused() bool
+        +stop() None
+    }
+
+    class threadGateway {
+        +Dictionary ~String, Queue~ queuesList
+        +bool debugging
+        +List~~ sendingList
+        +Logger logger
+        +Array~~ messageApproved
+
+        +subscribe(message) None
+        +unsubscribe(message) None
+        +send(message) None
+        +print_list() None
+        +thread_work() None
+    }
+
+    class processGateway {
+        +Logger logger
+        +bool debugging 
+    }
+
+    class threadCamera {
+        +Dictionary ~String, Queue~ queuesList
+        +bool debugging       
+        +Logger logger
+        +int frame_rate
+        +bool recording
+        +VideoWriter video_writer
+
+        +subscribe() None
+        +queue_sending() None
+        +_init_camera() None
+        +configs() None
+    }
+
+    class processCamera {
+        +Logger logger
+        +bool debugging
+    }
+
+    class FileHandler {
+        +TextIOWrapper outFile
+        +Lock lock
+
+        +write(f_str: String) None
+        +close() None
+    }
+
+    class MessageConverter {
+        +Dictionary ~String, List\~Any\~~
+        +get_command(action: String, kwargs: Dict) String
+        +verify_command(action: String, commandDict: Dictionary ~String, List\~Any\~~ ) bool
+    }
+
+    class threadRead {
+        +Dictionary ~String, Queue~ queueList
+        +String logFile 
+        +String buffer
+        +Logger logger
+        +bool debugging
+        +Event event
+        +Dictionary ~String, String~ expectedValues 
+        +String warningPattern 
+        +String resourceMonitorPattern
+        +timedelta last_error_time
+        +timedelta error_cooldown
+        
+        +queue_sending() None
+        +send_queue(buff) None
+        +check_valid_value(action, message) bool
+        +is_float(string) bool
+        +_should_send_error bool
+    }
+    
+    class threadWrite {
+        +Dictionary ~String, Queue~ queuesList
+        +String logFile
+        +bool exampleFlag
+        +Logger logger
+        +bool debugger
+        +bool running
+        +bool engineEnabled
+        +String configPath
+        +timedelta last_error_time
+        +timedelta error_cooldown
+
+        +init_subscribers() None
+        +init_senders()
+        +load_config(configType: String) None
+        +convert_fc() int           
+        +example()
+        +should_send_error()
+        +send_to_serial()
+    }
+    
+    class processSerialHandler {
+        +Logger logger
+        +bool debugging
+        +bool example
+        +Event dashboard_ready
+        +bool serialConnected None
+        +Lock serialLock
+        +bool reconnecting
+        +Serial serialCon
+        +Device serialDevice
+        
+        +_init_subscribers() None
+        +_init_senders() None
+        +safe_close_serials() None
+        +try_serial_connection() None
+        +_try_reconnect() None
+        +_reset_thread_error_states() None
+        +_wait_for_dashboard_and_notify() None
+        +_handle_serial_disconnection() None
+    }
+    
+    class SystemMode {
+       <<enum>>
+       DEFAULT
+       AUTO 
+       MANUAL
+       LEGACY
+       STOP
+    }
+    
+    class TransitionTable {
+        +Dictionary~SystemMode, Dictionary\~String, SystemMode~\~
+        +get_next_mode(currentMode: SystemMode, action: String) Dictionary~String, Any~
+    }
+    
+    class StateMachine {
+        +Dictionary~int, StateMachine~ instances
+        +Lock _thread_lock
+        +bool initialized
+        +Dictionary~String, Queue~ queueList
+        +Manager manager
+        +Dictionary~Any, Any~ _shared_state
+        +Lock _process_lock
+
+        +initialize_shared_state(queueList: Dictionary~String, Queue~)
+        +initialize_starting_mode()
+        +get_instance() StateMachine
+        +request_mode(action: String) bool
+        +get_mode() SystemMode
+        +_send_state_change(mode: SystemMode)
+        +_send_starting_mode(mode: SystemMode)
+        +cleanup()
+        +is_initialized() bool
+    }

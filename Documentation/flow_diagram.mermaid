@@ -1,0 +1,19 @@
+---
+config:
+    layout: elk
+---
+
+flowchart BT
+    Nucleo --> processSerialHandler
+    processSerialHandler --> processOrchestrator
+
+    camera --> processCamera
+    processCamera --> processLaneKeeping
+    processCamera --> processMobileNet
+
+    processLaneKeeping --> processOrchestrator
+    processMobileNet --> processOrchestrator
+    
+    processOrchestrator --> processSerialHandler
+    processSerialHandler --> Nucleo
+    

@@ -1,0 +1,46 @@
+\begin{thebibliography}{1}
+
+\bibitem{DeepEdgeBench}
+S.~Patrick Baller, A.~Jindal, M.~Chadha, and M.~Gerndt.
+\newblock {DeepEdgeBench: Benchmarking Deep Neural Networks on Edge Devices}.
+\newblock In {\em 2021 IEEE International Conference on Cloud Engineering
+  (IC2E)}, 2021.
+
+\bibitem{SSD_Benchmark}
+Indra Bayu, T.~Linda, Rizka Irianty, and Sitti~Wetenriajeng Sidehabi.
+\newblock Various obstacles detection systems using single shot multi-box
+  detector ({SSD}) for autonomous-driving vehicles.
+\newblock {\em International Journal of Engineering Trends and Technology},
+  71(5):1--8, May 2023.
+
+\bibitem{DNNBenchmark}
+Simone Bianco, Remi Cadene, Luigi Celona, and Paolo Napoletano.
+\newblock {Benchmark Analysis of Representative Deep Neural Network
+  Architectures}.
+\newblock {\em IEEE Access}, 6:64270--64277, 2018.
+
+\bibitem{SSD}
+Wei Liu, Dragomir Anguelov, Dumitru Erhan, Christian Szegedy, Scott Reed,
+  Cheng-Yang Fu, and Alexander~C. Berg.
+\newblock {SSD}: Single shot multibox detector, December 2016.
+
+\bibitem{TrajectoryTrackAndPlan}
+M.~H. Rahman, Muhammad~Majid Gulzar, T.~S. Haque, S.~Habib, A.~Shakoor, and
+  A.~F. Murtaza.
+\newblock {Trajectory planning and tracking control in autonomous driving
+  system: Leveraging machine learning and advanced control algorithms}.
+\newblock {\em Engineering Science and Technology an International Journal},
+  64:101950, Feb 2025.
+
+\bibitem{MobileNetV2}
+Mark Sandler, Andrew Howard, Menglong Zhu, Andrey Zhmoginov, and Liang-Chieh
+  Chen.
+\newblock {MobileNetV2: Inverted Residuals and Linear Bottlenecks}.
+\newblock {\em arXiv preprint arXiv:1801.04381}, 2018.
+
+\bibitem{EdgeAiReview}
+K.~Sun, X.~Wang, X.~Miao, and Q.~Zhao.
+\newblock {A review of AI edge devices and lightweight CNN and LLM deployment}.
+\newblock {\em Neurocomputing}, 614:128791, Jan 2025.
+
+\end{thebibliography}

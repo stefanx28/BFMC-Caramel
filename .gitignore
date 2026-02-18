@@ -1,0 +1,8 @@
+./src/Brain/
+
+# Untracked files
+*.tex
+*.log
+*.aux
+*.out
+*.bib
